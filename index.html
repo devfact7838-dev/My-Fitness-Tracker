@@ -1,0 +1,1275 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Fitness Tracker</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0b0b0b;
+    color:white;
+}
+
+header{
+    background:#151515;
+    padding:16px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:10;
+    border-bottom:1px solid #333;
+}
+
+header h1{
+    margin:0;
+    color:#00e676;
+}
+
+header p{
+    color:#aaa;
+    margin:6px 0 0;
+}
+
+.container{
+    width:94%;
+    max-width:650px;
+    margin:18px auto;
+}
+
+.card{
+    background:#171717;
+    border:1px solid #292929;
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:16px;
+}
+
+h2{
+    margin-top:0;
+}
+
+/* DATE */
+
+.date-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+
+.date-box button{
+    width:auto;
+    padding:10px 15px;
+}
+
+.date-title{
+    text-align:center;
+    flex:1;
+}
+
+.date-title b{
+    display:block;
+    font-size:18px;
+}
+
+.date-title small{
+    color:#aaa;
+}
+
+/* STATS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.stat{
+    background:#222;
+    padding:15px 8px;
+    border-radius:12px;
+    text-align:center;
+}
+
+.stat h3{
+    margin:0;
+    color:#00e676;
+    font-size:20px;
+}
+
+.stat p{
+    margin:6px 0 0;
+    color:#aaa;
+}
+
+/* PROGRESS */
+
+.progress-bg{
+    width:100%;
+    height:12px;
+    background:#333;
+    border-radius:20px;
+    overflow:hidden;
+    margin:8px 0 14px;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:#00e676;
+    transition:.3s;
+}
+
+/* TRACKER */
+
+.tracker{
+    margin-bottom:18px;
+}
+
+.tracker-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.tracker-title h2{
+    margin:0;
+}
+
+input[type="number"]{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:none;
+    border-radius:8px;
+    background:#292929;
+    color:white;
+    outline:none;
+}
+
+button{
+    padding:12px;
+    border:0;
+    border-radius:9px;
+    background:#00e676;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.full-btn{
+    width:100%;
+    margin-top:10px;
+}
+
+.small-btn{
+    background:#333;
+    color:white;
+}
+
+/* WORKOUT */
+
+.day{
+    background:#202020;
+    border-radius:13px;
+    margin-bottom:12px;
+    overflow:hidden;
+}
+
+.day-title{
+    padding:14px;
+    font-size:18px;
+    font-weight:bold;
+    background:#292929;
+}
+
+.exercise{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px;
+    border-top:1px solid #333;
+    cursor:pointer;
+}
+
+.exercise input{
+    width:22px;
+    height:22px;
+    accent-color:#00e676;
+}
+
+.exercise-name{
+    flex:1;
+}
+
+.exercise-name small{
+    display:block;
+    color:#aaa;
+    margin-top:4px;
+}
+
+.completed{
+    text-decoration:line-through;
+    opacity:.5;
+}
+
+.rest{
+    text-align:center;
+    padding:20px;
+    color:#aaa;
+}
+
+.reset{
+    width:100%;
+    background:#ff1744;
+    color:white;
+}
+
+.history-btn{
+    width:100%;
+    background:#333;
+    color:white;
+    margin-top:10px;
+}
+
+/* WATER GLASSES */
+
+.glasses{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:12px 0;
+}
+
+.glass{
+    font-size:25px;
+    opacity:.25;
+    cursor:pointer;
+}
+
+.glass.active{
+    opacity:1;
+}
+
+.water-buttons{
+    display:flex;
+    gap:8px;
+}
+
+.water-buttons button{
+    flex:1;
+}
+
+/* HISTORY */
+
+#history{
+    display:none;
+}
+
+.history-item{
+    background:#222;
+    padding:12px;
+    border-radius:10px;
+    margin-top:8px;
+    cursor:pointer;
+}
+
+.history-item:hover{
+    background:#292929;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💪 My Fitness Tracker</h1>
+    <p>Workout • Water • Protein • Calories</p>
+</header>
+
+<div class="container">
+
+<!-- DATE SELECTOR -->
+
+<div class="card">
+
+    <div class="date-box">
+
+        <button class="small-btn" onclick="changeDate(-1)">
+            ◀
+        </button>
+
+        <div class="date-title">
+            <b id="dateText"></b>
+            <small id="dayText"></small>
+        </div>
+
+        <button class="small-btn" onclick="changeDate(1)">
+            ▶
+        </button>
+
+    </div>
+
+    <button class="history-btn" onclick="toggleHistory()">
+        📅 View Progress History
+    </button>
+
+    <div id="history"></div>
+
+</div>
+
+
+<!-- DAILY STATS -->
+
+<div class="card">
+
+    <h2>📊 Today's Progress</h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h3 id="workoutPercent">0%</h3>
+            <p>🏋️ Workout</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="waterDisplay">0 / 10</h3>
+            <p>💧 Glasses</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="proteinDisplay">0 / 70g</h3>
+            <p>🥚 Protein</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="calorieDisplay">0 / 2000</h3>
+            <p>🔥 Calories</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- WATER -->
+
+<div class="card">
+
+    <div class="tracker-title">
+        <h2>💧 Water Intake</h2>
+        <b id="waterText">0 / 10 Glasses</b>
+    </div>
+
+    <p style="color:#aaa;font-size:13px">
+        🥛 1 Glass = 250ml
+    </p>
+
+    <div class="progress-bg">
+        <div class="progress" id="waterProgress"></div>
+    </div>
+
+    <div class="glasses" id="glasses"></div>
+
+    <div class="water-buttons">
+
+        <button onclick="addGlass()">
+            + 1 Glass
+        </button>
+
+        <button onclick="removeGlass()" class="small-btn">
+            − 1 Glass
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- PROTEIN -->
+
+<div class="card">
+
+    <div class="tracker-title">
+        <h2>🥚 Protein</h2>
+        <b id="proteinText">0g</b>
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress" id="proteinProgress"></div>
+    </div>
+
+    <input
+        type="number"
+        id="proteinInput"
+        placeholder="Protein add karo (grams)"
+    >
+
+    <button class="full-btn" onclick="addProtein()">
+        + Add Protein
+    </button>
+
+</div>
+
+
+<!-- CALORIES -->
+
+<div class="card">
+
+    <div class="tracker-title">
+        <h2>🔥 Calories</h2>
+        <b id="calorieText">0 kcal</b>
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress" id="calorieProgress"></div>
+    </div>
+
+    <input
+        type="number"
+        id="calorieInput"
+        placeholder="Calories add karo"
+    >
+
+    <button class="full-btn" onclick="addCalories()">
+        + Add Calories
+    </button>
+
+</div>
+
+
+<!-- WORKOUT -->
+
+<div class="card">
+
+    <h2>🏋️ Workout Plan</h2>
+
+    <div id="workoutList"></div>
+
+</div>
+
+
+<button class="reset" onclick="resetCurrentDay()">
+    🔄 Reset This Day
+</button>
+
+</div>
+
+
+<script>
+
+/* =========================
+   WORKOUT PLAN
+========================= */
+
+const workoutPlan = {
+
+Monday:{
+title:"🟥 Monday — Chest",
+exercises:[
+["Decline Push-ups","4 Sets × 10–15 Reps"],
+["Normal Push-ups","4 Sets × 10–15 Reps"],
+["Inclined Chest Fly","4 Sets × 10–15 Reps"],
+["Inclined Push-ups","4 Sets × 10–15 Reps"],
+["Archer Push-ups","4 Sets × 10–15 Reps"],
+["Parallel Bar Dips","4 Sets × 10–15 Reps"]
+]
+},
+
+Tuesday:{
+title:"🟦 Tuesday — Back",
+exercises:[
+["Pull Up","4 Sets × 10–15 Reps"],
+["Bent-Over Row","4 Sets × 10–15 Reps"],
+["Back Extensions","4 Sets × 10–15 Reps"],
+["One-Arm Dumbbell Row","4 Sets × 10–15 Reps"],
+["Dumbbell Deadlift","4 Sets × 10–15 Reps"]
+]
+},
+
+Wednesday:{
+title:"🟨 Wednesday — Biceps",
+exercises:[
+["Dumbbell Curls","4 Sets × 10–15 Reps"],
+["Hammer Curls","4 Sets × 10–15 Reps"],
+["Dumbbell Straight Curls","4 Sets × 10–15 Reps"],
+["Reverse Curls","4 Sets × 10–15 Reps"],
+["Concentration Curls","4 Sets × 10–15 Reps"]
+]
+},
+
+Thursday:{
+title:"🟥 Thursday — Triceps & Abs",
+exercises:[
+["Diamond Push-ups","4 Sets × 10–15 Reps"],
+["Dumbbell Skull Crusher","4 Sets × 10–15 Reps"],
+["Single Arm Dumbbell Overhead Extension","4 Sets × 10–15 Reps"],
+["Dumbbell Kickbacks","4 Sets × 10–15 Reps"],
+["Bench Dips","4 Sets × 10–15 Reps"],
+["Crunches","4 Sets × 10–15 Reps"],
+["Bicycle Crunches","4 Sets × 10–15 Reps"],
+["Lying Leg Raise","4 Sets × 10–15 Reps"],
+["Plank","3 Sets × 60 sec"]
+]
+},
+
+Friday:{
+title:"🟨 Friday — Shoulders",
+exercises:[
+["Dumbbell Press Neutral Grip","4 Sets × 10–15 Reps"],
+["Shoulder Press","4 Sets × 10–15 Reps"],
+["Dumbbell Side Raise","4 Sets × 10–15 Reps"],
+["Dumbbell Front Raise","4 Sets × 10–15 Reps"],
+["Rear Delt Raise","4 Sets × 10–15 Reps"],
+["Arnold Press","4 Sets × 10–15 Reps"]
+]
+},
+
+Saturday:{
+title:"🟩 Saturday — Legs",
+exercises:[
+["Dumbbell Squats","4 Sets × 10–15 Reps"],
+["Dumbbell Lunges","4 Sets × 10–15 Reps"],
+["Dumbbell Sumo Squats","4 Sets × 10–15 Reps"],
+["Split Squats","4 Sets × 10–15 Reps"],
+["Calf Raise","4 Sets × 10–15 Reps"]
+]
+},
+
+Sunday:{
+title:"🟩 Sunday — Rest",
+exercises:[]
+}
+
+};
+
+
+/* =========================
+   DATE SYSTEM
+========================= */
+
+let currentDate = new Date();
+
+function getDateKey(date){
+
+    let y = date.getFullYear();
+
+    let m = String(
+        date.getMonth()+1
+    ).padStart(2,"0");
+
+    let d = String(
+        date.getDate()
+    ).padStart(2,"0");
+
+    return `${y}-${m}-${d}`;
+
+}
+
+
+function getDayName(date){
+
+    return date.toLocaleDateString(
+        "en-IN",
+        {weekday:"long"}
+    );
+
+}
+
+
+function getDateData(){
+
+    let key = getDateKey(currentDate);
+
+    let allData =
+    JSON.parse(
+        localStorage.getItem("fitnessDailyData")
+    ) || {};
+
+    if(!allData[key]){
+
+        allData[key] = {
+
+            water:0,
+
+            protein:0,
+
+            calories:0,
+
+            completed:{}
+
+        };
+
+        localStorage.setItem(
+            "fitnessDailyData",
+            JSON.stringify(allData)
+        );
+
+    }
+
+    return allData[key];
+
+}
+
+
+function saveDateData(data){
+
+    let key =
+    getDateKey(currentDate);
+
+    let allData =
+    JSON.parse(
+        localStorage.getItem("fitnessDailyData")
+    ) || {};
+
+    allData[key] = data;
+
+    localStorage.setItem(
+        "fitnessDailyData",
+        JSON.stringify(allData)
+    );
+
+}
+
+
+/* =========================
+   CHANGE DATE
+========================= */
+
+function changeDate(amount){
+
+    currentDate.setDate(
+        currentDate.getDate()+amount
+    );
+
+    loadDay();
+
+}
+
+
+function updateDateDisplay(){
+
+    document.getElementById(
+        "dateText"
+    ).innerText =
+    currentDate.toLocaleDateString(
+        "en-IN",
+        {
+            day:"numeric",
+            month:"long",
+            year:"numeric"
+        }
+    );
+
+
+    document.getElementById(
+        "dayText"
+    ).innerText =
+    getDayName(currentDate);
+
+}
+
+
+/* =========================
+   WORKOUT
+========================= */
+
+function showWorkout(){
+
+    let data =
+    getDateData();
+
+    let day =
+    getDayName(currentDate);
+
+    let plan =
+    workoutPlan[day];
+
+    let list =
+    document.getElementById(
+        "workoutList"
+    );
+
+    list.innerHTML="";
+
+
+    let dayBox =
+    document.createElement("div");
+
+    dayBox.className="day";
+
+
+    let title =
+    document.createElement("div");
+
+    title.className="day-title";
+
+    title.innerText =
+    plan.title;
+
+    dayBox.appendChild(title);
+
+
+    if(plan.exercises.length===0){
+
+        let rest =
+        document.createElement("div");
+
+        rest.className="rest";
+
+        rest.innerText =
+        "😴 Rest Day — Recovery karo!";
+
+        dayBox.appendChild(rest);
+
+    }
+
+
+    plan.exercises.forEach(
+    (exercise,index)=>{
+
+        let row =
+        document.createElement("label");
+
+        row.className="exercise";
+
+
+        let checkbox =
+        document.createElement("input");
+
+        checkbox.type="checkbox";
+
+
+        let key =
+        index;
+
+
+        checkbox.checked =
+        data.completed[key] || false;
+
+
+        let text =
+        document.createElement("div");
+
+        text.className="exercise-name";
+
+        text.innerHTML =
+        `<b>${exercise[0]}</b>
+        <small>${exercise[1]}</small>`;
+
+
+        if(checkbox.checked){
+
+            text.classList.add(
+                "completed"
+            );
+
+        }
+
+
+        checkbox.onchange=function(){
+
+            data.completed[key] =
+            checkbox.checked;
+
+
+            if(
+                checkbox.checked
+            ){
+
+                text.classList.add(
+                    "completed"
+                );
+
+            }else{
+
+                text.classList.remove(
+                    "completed"
+                );
+
+            }
+
+
+            saveDateData(data);
+
+            updateStats();
+
+        };
+
+
+        row.appendChild(
+            checkbox
+        );
+
+        row.appendChild(
+            text
+        );
+
+        dayBox.appendChild(
+            row
+        );
+
+    });
+
+
+    list.appendChild(
+        dayBox
+    );
+
+}
+
+
+/* =========================
+   WATER
+========================= */
+
+function addGlass(){
+
+    let data =
+    getDateData();
+
+    if(data.water < 10){
+
+        data.water++;
+
+        saveDateData(data);
+
+        updateStats();
+
+    }
+
+}
+
+
+function removeGlass(){
+
+    let data =
+    getDateData();
+
+    if(data.water > 0){
+
+        data.water--;
+
+        saveDateData(data);
+
+        updateStats();
+
+    }
+
+}
+
+
+function showGlasses(){
+
+    let data =
+    getDateData();
+
+    let container =
+    document.getElementById(
+        "glasses"
+    );
+
+    container.innerHTML="";
+
+
+    for(
+        let i=1;
+        i<=10;
+        i++
+    ){
+
+        let glass =
+        document.createElement(
+            "span"
+        );
+
+        glass.className =
+        "glass "+
+        (
+            i<=data.water
+            ?"active"
+            :""
+        );
+
+        glass.innerText="🥛";
+
+        glass.onclick=function(){
+
+            data.water=i;
+
+            saveDateData(data);
+
+            updateStats();
+
+        };
+
+
+        container.appendChild(
+            glass
+        );
+
+    }
+
+}
+
+
+/* =========================
+   PROTEIN
+========================= */
+
+function addProtein(){
+
+    let input =
+    document.getElementById(
+        "proteinInput"
+    );
+
+    let value =
+    Number(input.value);
+
+    if(value<=0)return;
+
+    let data =
+    getDateData();
+
+    data.protein += value;
+
+    saveDateData(data);
+
+    input.value="";
+
+    updateStats();
+
+}
+
+
+/* =========================
+   CALORIES
+========================= */
+
+function addCalories(){
+
+    let input =
+    document.getElementById(
+        "calorieInput"
+    );
+
+    let value =
+    Number(input.value);
+
+    if(value<=0)return;
+
+    let data =
+    getDateData();
+
+    data.calories += value;
+
+    saveDateData(data);
+
+    input.value="";
+
+    updateStats();
+
+}
+
+
+/* =========================
+   STATS
+========================= */
+
+function updateStats(){
+
+    let data =
+    getDateData();
+
+    let day =
+    getDayName(currentDate);
+
+    let plan =
+    workoutPlan[day];
+
+    let total =
+    plan.exercises.length;
+
+    let done =
+    Object.values(
+        data.completed
+    ).filter(Boolean).length;
+
+
+    let workoutPercent =
+    total===0
+    ?100
+    :Math.round(
+        done/total*100
+    );
+
+
+    document.getElementById(
+        "workoutPercent"
+    ).innerText =
+    workoutPercent+"%";
+
+
+    document.getElementById(
+        "waterDisplay"
+    ).innerText =
+    data.water+" / 10";
+
+
+    document.getElementById(
+        "proteinDisplay"
+    ).innerText =
+    data.protein+" / 70g";
+
+
+    document.getElementById(
+        "calorieDisplay"
+    ).innerText =
+    data.calories+" / 2000";
+
+
+    document.getElementById(
+        "waterText"
+    ).innerText =
+    data.water+" / 10 Glasses";
+
+
+    document.getElementById(
+        "proteinText"
+    ).innerText =
+    data.protein+"g";
+
+
+    document.getElementById(
+        "calorieText"
+    ).innerText =
+    data.calories+" kcal";
+
+
+    document.getElementById(
+        "waterProgress"
+    ).style.width =
+    Math.min(
+        data.water/10*100,
+        100
+    )+"%";
+
+
+    document.getElementById(
+        "proteinProgress"
+    ).style.width =
+    Math.min(
+        data.protein/70*100,
+        100
+    )+"%";
+
+
+    document.getElementById(
+        "calorieProgress"
+    ).style.width =
+    Math.min(
+        data.calories/2000*100,
+        100
+    )+"%";
+
+
+    showGlasses();
+
+}
+
+
+/* =========================
+   HISTORY
+========================= */
+
+function toggleHistory(){
+
+    let box =
+    document.getElementById(
+        "history"
+    );
+
+    if(
+        box.style.display==="block"
+    ){
+
+        box.style.display="none";
+
+        return;
+
+    }
+
+
+    box.style.display="block";
+
+    showHistory();
+
+}
+
+
+function showHistory(){
+
+    let box =
+    document.getElementById(
+        "history"
+    );
+
+    let allData =
+    JSON.parse(
+        localStorage.getItem(
+            "fitnessDailyData"
+        )
+    ) || {};
+
+
+    let dates =
+    Object.keys(allData)
+    .sort()
+    .reverse();
+
+
+    if(dates.length===0){
+
+        box.innerHTML =
+        "<p style='color:#aaa'>Abhi koi history nahi hai.</p>";
+
+        return;
+
+    }
+
+
+    box.innerHTML =
+    "<h3>📅 Your History</h3>";
+
+
+    dates.forEach(
+    key=>{
+
+        let d =
+        allData[key];
+
+        let completed =
+        Object.values(
+            d.completed
+        ).filter(Boolean).length;
+
+
+        let item =
+        document.createElement(
+            "div"
+        );
+
+        item.className =
+        "history-item";
+
+
+        item.innerHTML =
+        `<b>📅 ${key}</b><br>
+        🏋️ Workout: ${completed} exercises<br>
+        💧 Water: ${d.water}/10 glasses<br>
+        🥚 Protein: ${d.protein}g<br>
+        🔥 Calories: ${d.calories} kcal`;
+
+
+        item.onclick=function(){
+
+            let parts =
+            key.split("-");
+
+            currentDate =
+            new Date(
+                Number(parts[0]),
+                Number(parts[1])-1,
+                Number(parts[2])
+            );
+
+            loadDay();
+
+            document.getElementById(
+                "history"
+            ).style.display="none";
+
+            window.scrollTo(
+                0,0
+            );
+
+        };
+
+
+        box.appendChild(
+            item
+        );
+
+    });
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetCurrentDay(){
+
+    if(
+        !confirm(
+            "Kya tum is date ka pura progress reset karna chahte ho?"
+        )
+    )return;
+
+
+    let key =
+    getDateKey(currentDate);
+
+
+    let allData =
+    JSON.parse(
+        localStorage.getItem(
+            "fitnessDailyData"
+        )
+    ) || {};
+
+
+    delete allData[key];
+
+
+    localStorage.setItem(
+        "fitnessDailyData",
+        JSON.stringify(allData)
+    );
+
+
+    loadDay();
+
+}
+
+
+/* =========================
+   LOAD DAY
+========================= */
+
+function loadDay(){
+
+    updateDateDisplay();
+
+    showWorkout();
+
+    updateStats();
+
+}
+
+
+/* START */
+
+loadDay();
+
+</script>
+
+</body>
+</html>
